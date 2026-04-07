@@ -1,0 +1,445 @@
+import React, { useMemo, useState } from "react";
+
+export default function AreaCalidadContactos() {
+  const contactosIniciales = [
+    {
+      id: 1,
+      nombre: "Lic. Esp. Martín Alzuri",
+      cargo: "Área de Calidad y Seguridad del Paciente",
+      email: "malzuri@lapampa.gob.ar",
+      interno: "1245",
+      sector: "Calidad",
+      estado: "Disponible",
+    },
+    {
+      id: 2,
+      nombre: "Dirección Asociada",
+      cargo: "Coordinación Institucional",
+      email: "DireccionFavaloro@lapampa.gob.ar",
+      interno: "1102",
+      sector: "Dirección",
+      estado: "Disponible",
+    },
+    {
+      id: 3,
+      nombre: "Comité de Calidad",
+      cargo: "Gestión y seguimiento",
+      email: "calidad.hlm@hospital.gob.ar",
+      interno: "1260",
+      sector: "Comité",
+      estado: "En reunión",
+    },
+    {
+      id: 4,
+      nombre: "Seguridad del Paciente",
+      cargo: "Eventos y notificaciones",
+      email: "seguridadpaciente@hospital.gob.ar",
+      interno: "1268",
+      sector: "Seguridad",
+      estado: "Disponible",
+    },
+    {
+      id: 5,
+      nombre: "Departamento de Enfermería",
+      cargo: "Articulación asistencial",
+      email: "enfermeria@hospital.gob.ar",
+      interno: "1304",
+      sector: "Enfermería",
+      estado: "Disponible",
+    },
+    {
+      id: 6,
+      nombre: "Auditoría Clínica",
+      cargo: "Seguimiento documental",
+      email: "auditoria@hospital.gob.ar",
+      interno: "1272",
+      sector: "Auditoría",
+      estado: "Licencia",
+    },
+  ];
+
+  const accesos = [
+    "Contactos del Área",
+    "Referentes por Servicio",
+    "Notificación de Eventos",
+    "Documentos y POE",
+    "Capacitaciones",
+    "Indicadores",
+  ];
+
+  const [contactos, setContactos] = useState(contactosIniciales);
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroSector, setFiltroSector] = useState("Todos");
+  const [filtroEstado, setFiltroEstado] = useState("Todos");
+  const [vista, setVista] = useState("tarjetas");
+  const [apartadoActivo, setApartadoActivo] = useState("contactos");
+  const [editandoId, setEditandoId] = useState(null);
+  const [formulario, setFormulario] = useState({
+    nombre: "",
+    cargo: "",
+    email: "",
+    interno: "",
+    sector: "",
+    estado: "Disponible",
+  });
+
+  const [documentos, setDocumentos] = useState([
+    {
+      id: 1,
+      codigo: "POE-CAL-001",
+      titulo: "Identificación unívoca del paciente",
+      tipo: "POE",
+      servicio: "Calidad",
+      version: "V2",
+      estado: "Vigente",
+      fecha: "2026-03-15",
+      responsable: "Área de Calidad",
+    },
+    {
+      id: 2,
+      codigo: "GUIA-CAL-004",
+      titulo: "Transmisión segura de información",
+      tipo: "Guía",
+      servicio: "Seguridad del Paciente",
+      version: "V1",
+      estado: "En revisión",
+      fecha: "2026-02-28",
+      responsable: "Comité de Calidad",
+    },
+    {
+      id: 3,
+      codigo: "REG-CAL-010",
+      titulo: "Registro de auditoría de historia clínica",
+      tipo: "Registro",
+      servicio: "Auditoría",
+      version: "V3",
+      estado: "Vigente",
+      fecha: "2026-01-20",
+      responsable: "Auditoría Clínica",
+    },
+  ]);
+  const [busquedaDocumento, setBusquedaDocumento] = useState("");
+  const [filtroTipoDocumento, setFiltroTipoDocumento] = useState("Todos");
+  const [editandoDocumentoId, setEditandoDocumentoId] = useState(null);
+  const [formDocumento, setFormDocumento] = useState({
+    codigo: "",
+    titulo: "",
+    tipo: "POE",
+    servicio: "",
+    version: "V1",
+    estado: "Vigente",
+    fecha: "",
+    responsable: "",
+  });
+
+  const sectores = useMemo(() => {
+    const lista = [...new Set(contactos.map((c) => c.sector))];
+    return ["Todos", ...lista.sort()];
+  }, [contactos]);
+
+  const estados = ["Todos", "Disponible", "En reunión", "Licencia"];
+  const tiposDocumento = ["Todos", "POE", "Guía", "Registro", "Política", "Manual"];
+
+  const contactosFiltrados = useMemo(() => {
+    return contactos.filter((c) => {
+      const texto = `${c.nombre} ${c.cargo} ${c.email} ${c.interno} ${c.sector}`.toLowerCase();
+      const coincideBusqueda = texto.includes(busqueda.toLowerCase());
+      const coincideSector = filtroSector === "Todos" || c.sector === filtroSector;
+      const coincideEstado = filtroEstado === "Todos" || c.estado === filtroEstado;
+      return coincideBusqueda && coincideSector && coincideEstado;
+    });
+  }, [contactos, busqueda, filtroSector, filtroEstado]);
+
+  const resumen = useMemo(() => {
+    return {
+      activos: contactos.filter((c) => c.estado === "Disponible").length,
+      sectores: new Set(contactos.map((c) => c.sector)).size,
+      total: contactos.length,
+      reuniones: contactos.filter((c) => c.estado === "En reunión").length,
+    };
+  }, [contactos]);
+
+  const documentosFiltrados = useMemo(() => {
+    return documentos.filter((d) => {
+      const texto = `${d.codigo} ${d.titulo} ${d.tipo} ${d.servicio} ${d.version} ${d.estado} ${d.responsable}`.toLowerCase();
+      const coincideBusqueda = texto.includes(busquedaDocumento.toLowerCase());
+      const coincideTipo = filtroTipoDocumento === "Todos" || d.tipo === filtroTipoDocumento;
+      return coincideBusqueda && coincideTipo;
+    });
+  }, [documentos, busquedaDocumento, filtroTipoDocumento]);
+
+  const resumenDocumentos = useMemo(() => {
+    return {
+      total: documentos.length,
+      vigentes: documentos.filter((d) => d.estado === "Vigente").length,
+      revision: documentos.filter((d) => d.estado === "En revisión").length,
+      tipos: new Set(documentos.map((d) => d.tipo)).size,
+    };
+  }, [documentos]);
+
+  const limpiarFormulario = () => {
+    setFormulario({
+      nombre: "",
+      cargo: "",
+      email: "",
+      interno: "",
+      sector: "",
+      estado: "Disponible",
+    });
+    setEditandoId(null);
+  };
+
+  const guardarContacto = () => {
+    if (!formulario.nombre || !formulario.cargo || !formulario.email) return;
+
+    if (editandoId !== null) {
+      setContactos((prev) =>
+        prev.map((c) => (c.id === editandoId ? { ...c, ...formulario } : c))
+      );
+    } else {
+      setContactos((prev) => [
+        {
+          id: Date.now(),
+          ...formulario,
+        },
+        ...prev,
+      ]);
+    }
+
+    limpiarFormulario();
+  };
+
+  const editarContacto = (contacto) => {
+    setFormulario({
+      nombre: contacto.nombre,
+      cargo: contacto.cargo,
+      email: contacto.email,
+      interno: contacto.interno,
+      sector: contacto.sector,
+      estado: contacto.estado,
+    });
+    setEditandoId(contacto.id);
+  };
+
+  const eliminarContacto = (id) => {
+    setContactos((prev) => prev.filter((c) => c.id !== id));
+    if (editandoId === id) limpiarFormulario();
+  };
+
+  const exportarCSV = () => {
+    const encabezados = ["Nombre", "Cargo", "Email", "Interno", "Sector", "Estado"];
+    const filas = contactosFiltrados.map((c) => [c.nombre, c.cargo, c.email, c.interno, c.sector, c.estado]);
+    const csv = [encabezados, ...filas]
+      .map((fila) => fila.map((valor) => `"${String(valor ?? "").replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "contactos-area-calidad.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const badgeEstado = (estado) => {
+    if (estado === "Disponible") {
+      return "bg-emerald-50 text-emerald-700 border border-emerald-200";
+    }
+    if (estado === "En reunión") {
+      return "bg-amber-50 text-amber-700 border border-amber-200";
+    }
+    return "bg-rose-50 text-rose-700 border border-rose-200";
+  };
+
+  const badgeDocumento = (estado) => {
+    if (estado === "Vigente") return "bg-emerald-50 text-emerald-700 border border-emerald-200";
+    if (estado === "En revisión") return "bg-amber-50 text-amber-700 border border-amber-200";
+    return "bg-slate-100 text-slate-700 border border-slate-200";
+  };
+
+  const limpiarDocumento = () => {
+    setFormDocumento({
+      codigo: "",
+      titulo: "",
+      tipo: "POE",
+      servicio: "",
+      version: "V1",
+      estado: "Vigente",
+      fecha: "",
+      responsable: "",
+    });
+    setEditandoDocumentoId(null);
+  };
+
+  const guardarDocumento = () => {
+    if (!formDocumento.codigo || !formDocumento.titulo || !formDocumento.responsable) return;
+    if (editandoDocumentoId !== null) {
+      setDocumentos((prev) => prev.map((d) => (d.id === editandoDocumentoId ? { ...d, ...formDocumento } : d)));
+    } else {
+      setDocumentos((prev) => [{ id: Date.now(), ...formDocumento }, ...prev]);
+    }
+    limpiarDocumento();
+  };
+
+  const editarDocumento = (documento) => {
+    setFormDocumento({
+      codigo: documento.codigo,
+      titulo: documento.titulo,
+      tipo: documento.tipo,
+      servicio: documento.servicio,
+      version: documento.version,
+      estado: documento.estado,
+      fecha: documento.fecha,
+      responsable: documento.responsable,
+    });
+    setEditandoDocumentoId(documento.id);
+  };
+
+  const eliminarDocumento = (id) => {
+    setDocumentos((prev) => prev.filter((d) => d.id !== id));
+    if (editandoDocumentoId === id) limpiarDocumento();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f3f4f6] text-slate-800">
+      <div className="flex min-h-screen overflow-hidden">
+        <aside className="hidden w-[280px] shrink-0 bg-gradient-to-b from-[#2b2b2b] to-[#1f1f1f] text-white shadow-xl lg:block">
+          <div className="flex items-center gap-3 border-b border-white/10 bg-[#3f93c5] px-5 py-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 font-bold">SIS</div>
+            <div>
+              <div className="text-2xl font-extrabold tracking-tight">SIS</div>
+              <div className="text-xs leading-tight text-white/90">Sistema Informático de Salud</div>
+            </div>
+          </div>
+
+          <div className="p-4">
+            <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+              <input
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Buscar contacto..."
+                className="w-full bg-transparent text-sm outline-none placeholder:text-white/50"
+              />
+            </div>
+          </div>
+
+          <nav className="space-y-1 px-2 pb-6">
+            {accesos.map((item) => {
+              const esContactos = item === "Contactos del Área";
+              const esDocumentos = item === "Documentos y POE";
+              const activo =
+                (esContactos && apartadoActivo === "contactos") ||
+                (esDocumentos && apartadoActivo === "documentos");
+
+              return (
+                <button
+                  key={item}
+                  onClick={() => {
+                    if (esContactos) setApartadoActivo("contactos");
+                    if (esDocumentos) setApartadoActivo("documentos");
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm transition ${
+                    activo
+                      ? "bg-black/40 font-semibold text-white"
+                      : "text-white/85 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <span>{item}</span>
+                  <span className="text-white/50">›</span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <main className="flex-1 overflow-auto">
+          <header className="flex items-center justify-between bg-[#3f93c5] px-4 py-4 text-white shadow lg:px-6">
+            <div className="flex items-center gap-4">
+              <div className="text-xl">☰</div>
+              <div>
+                <div className="text-lg font-bold uppercase tracking-wide">Área de Calidad</div>
+                <div className="text-xs text-white/80">Gestión de contactos institucionales</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-sm">
+              <div className="hidden rounded-full bg-white/20 px-3 py-1 sm:block">Panel activo</div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">MA</div>
+            </div>
+          </header>
+
+          <div className="p-4 lg:p-6">
+            <div className="mb-5 text-sm text-[#3f93c5]">
+              Inicio <span className="text-slate-400">&gt;</span> Área de Calidad <span className="text-slate-400">&gt;</span>{" "}
+              <span className="font-semibold text-slate-700">{apartadoActivo === "contactos" ? "Contactos" : "Documentos"}</span>
+            </div>
+
+            <section className="rounded-2xl border border-[#62a9d5] bg-white p-4 shadow-sm lg:p-5">
+              {apartadoActivo === "contactos" ? (
+                <>
+                  <div className="mb-5 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+                    <div>
+                      <h1 className="text-2xl font-bold text-[#1f5f89]">Directorio del Área de Calidad</h1>
+                      <p className="mt-1 text-sm text-slate-500">
+                        Gestión dinámica de contactos clave para comunicación interna, derivaciones, consultas y articulación institucional.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button onClick={() => setVista("tarjetas")} className={`rounded-lg px-3 py-2 text-sm font-medium ${vista === "tarjetas" ? "bg-[#3f93c5] text-white" : "border text-slate-600"}`}>Tarjetas</button>
+                      <button onClick={() => setVista("tabla")} className={`rounded-lg px-3 py-2 text-sm font-medium ${vista === "tabla" ? "bg-[#3f93c5] text-white" : "border text-slate-600"}`}>Tabla</button>
+                    </div>
+                  </div>
+
+                  <div className="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+                    <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="rounded-lg border px-3 py-2 text-sm" placeholder="Buscar por nombre, correo o interno" />
+                    <select value={filtroSector} onChange={(e) => setFiltroSector(e.target.value)} className="rounded-lg border px-3 py-2 text-sm">{sectores.map((sector) => <option key={sector}>{sector}</option>)}</select>
+                    <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className="rounded-lg border px-3 py-2 text-sm">{estados.map((estado) => <option key={estado}>{estado}</option>)}</select>
+                    <button onClick={() => { setBusqueda(""); setFiltroSector("Todos"); setFiltroEstado("Todos"); }} className="rounded-lg border px-4 py-2 text-sm font-medium text-slate-600">Limpiar filtros</button>
+                    <button onClick={exportarCSV} className="rounded-lg bg-[#3f93c5] px-4 py-2 text-sm font-medium text-white shadow hover:opacity-95">Exportar CSV</button>
+                  </div>
+
+                  <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="rounded-2xl bg-[#eef7fc] p-4"><div className="text-2xl font-bold text-[#1f5f89]">{resumen.total}</div><div className="text-sm text-slate-600">Total de contactos</div></div>
+                    <div className="rounded-2xl bg-emerald-50 p-4"><div className="text-2xl font-bold text-emerald-700">{resumen.activos}</div><div className="text-sm text-slate-600">Disponibles</div></div>
+                    <div className="rounded-2xl bg-slate-50 p-4"><div className="text-2xl font-bold text-slate-800">{resumen.sectores}</div><div className="text-sm text-slate-600">Sectores vinculados</div></div>
+                    <div className="rounded-2xl bg-amber-50 p-4"><div className="text-2xl font-bold text-amber-700">{resumen.reuniones}</div><div className="text-sm text-slate-600">En reunión</div></div>
+                  </div>
+
+                  <div className="grid gap-5 xl:grid-cols-[1.3fr_0.7fr]">
+                    <div>
+                      <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-semibold text-slate-700">Listado de contactos</h2><div className="text-sm text-slate-500">{contactosFiltrados.length} resultados</div></div>
+                      {vista === "tarjetas" ? (
+                        <div className="grid gap-4 md:grid-cols-2">{contactosFiltrados.map((c) => (
+                          <article key={c.id} className="rounded-2xl border border-slate-200 bg-[#fbfdff] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                            <div className="mb-3 flex items-start justify-between gap-3"><div><h3 className="text-lg font-bold text-slate-800">{c.nombre}</h3><p className="text-sm text-slate-500">{c.cargo}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeEstado(c.estado)}`}>{c.estado}</span></div>
+                            <div className="space-y-2 text-sm"><div className="flex justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span className="text-slate-500">Sector</span><span className="font-medium text-slate-700">{c.sector}</span></div><div className="flex justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span className="text-slate-500">Interno</span><span className="font-medium text-slate-700">{c.interno}</span></div><div className="rounded-lg bg-slate-50 px-3 py-2 text-slate-700 break-all">{c.email}</div></div>
+                            <div className="mt-4 grid grid-cols-3 gap-2"><a href={`mailto:${c.email}`} className="rounded-lg bg-[#3f93c5] px-3 py-2 text-center text-sm font-medium text-white">Mail</a><button onClick={() => editarContacto(c)} className="rounded-lg border px-3 py-2 text-sm font-medium text-slate-600">Editar</button><button onClick={() => eliminarContacto(c.id)} className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-600">Eliminar</button></div>
+                          </article>
+                        ))}</div>
+                      ) : (
+                        <div className="overflow-hidden rounded-2xl border border-slate-200"><div className="overflow-auto"><table className="min-w-full text-sm"><thead className="bg-slate-50 text-slate-600"><tr><th className="px-4 py-3 text-left font-semibold">Nombre</th><th className="px-4 py-3 text-left font-semibold">Cargo</th><th className="px-4 py-3 text-left font-semibold">Sector</th><th className="px-4 py-3 text-left font-semibold">Interno</th><th className="px-4 py-3 text-left font-semibold">Estado</th><th className="px-4 py-3 text-left font-semibold">Acciones</th></tr></thead><tbody>{contactosFiltrados.map((c) => (<tr key={c.id} className="border-t border-slate-100 bg-white"><td className="px-4 py-3"><div className="font-semibold text-slate-800">{c.nombre}</div><div className="text-slate-500">{c.email}</div></td><td className="px-4 py-3 text-slate-600">{c.cargo}</td><td className="px-4 py-3 text-slate-600">{c.sector}</td><td className="px-4 py-3 text-slate-600">{c.interno}</td><td className="px-4 py-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeEstado(c.estado)}`}>{c.estado}</span></td><td className="px-4 py-3"><div className="flex gap-2"><button onClick={() => editarContacto(c)} className="rounded-lg border px-3 py-1.5 text-slate-600">Editar</button><button onClick={() => eliminarContacto(c.id)} className="rounded-lg border border-rose-200 px-3 py-1.5 text-rose-600">Eliminar</button></div></td></tr>))}</tbody></table></div></div>
+                      )}
+                    </div>
+                    <div className="space-y-4">
+                      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="text-base font-semibold text-slate-700">{editandoId !== null ? "Editar contacto" : "Nuevo contacto"}</h2>{editandoId !== null && <button onClick={limpiarFormulario} className="text-sm font-medium text-slate-500 hover:text-slate-700">Cancelar</button>}</div><div className="space-y-3"><input value={formulario.nombre} onChange={(e) => setFormulario({ ...formulario, nombre: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Nombre y apellido" /><input value={formulario.cargo} onChange={(e) => setFormulario({ ...formulario, cargo: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Cargo o función" /><input value={formulario.email} onChange={(e) => setFormulario({ ...formulario, email: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Correo institucional" /><div className="grid grid-cols-2 gap-3"><input value={formulario.interno} onChange={(e) => setFormulario({ ...formulario, interno: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Interno" /><input value={formulario.sector} onChange={(e) => setFormulario({ ...formulario, sector: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Sector" /></div><select value={formulario.estado} onChange={(e) => setFormulario({ ...formulario, estado: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm"><option>Disponible</option><option>En reunión</option><option>Licencia</option></select><button onClick={guardarContacto} className="w-full rounded-lg bg-[#3f93c5] px-4 py-2.5 text-sm font-semibold text-white shadow">{editandoId !== null ? "Actualizar contacto" : "Guardar contacto"}</button></div></div>
+                      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h2 className="mb-3 text-base font-semibold text-slate-700">Uso sugerido</h2><div className="space-y-3 text-sm text-slate-600"><div className="rounded-xl bg-slate-50 p-3">Centralizar referentes por servicio y contactos de apoyo institucional.</div><div className="rounded-xl bg-slate-50 p-3">Mantener visibles los estados de disponibilidad para una derivación rápida.</div><div className="rounded-xl bg-slate-50 p-3">Exportar listados filtrados para reuniones, capacitaciones o circuitos de comunicación.</div></div></div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mb-5 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between"><div><h1 className="text-2xl font-bold text-[#1f5f89]">Documentos y POE</h1><p className="mt-1 text-sm text-slate-500">Gestión documental para procedimientos, guías, registros, manuales y políticas institucionales del Área de Calidad.</p></div></div>
+                  <div className="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4"><input value={busquedaDocumento} onChange={(e) => setBusquedaDocumento(e.target.value)} className="rounded-lg border px-3 py-2 text-sm" placeholder="Buscar por código, título o responsable" /><select value={filtroTipoDocumento} onChange={(e) => setFiltroTipoDocumento(e.target.value)} className="rounded-lg border px-3 py-2 text-sm">{tiposDocumento.map((tipo) => <option key={tipo}>{tipo}</option>)}</select><button onClick={() => { setBusquedaDocumento(""); setFiltroTipoDocumento("Todos"); }} className="rounded-lg border px-4 py-2 text-sm font-medium text-slate-600">Limpiar filtros</button><button className="rounded-lg bg-[#3f93c5] px-4 py-2 text-sm font-medium text-white shadow">Exportar listado</button></div>
+                  <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><div className="rounded-2xl bg-[#eef7fc] p-4"><div className="text-2xl font-bold text-[#1f5f89]">{resumenDocumentos.total}</div><div className="text-sm text-slate-600">Documentos cargados</div></div><div className="rounded-2xl bg-emerald-50 p-4"><div className="text-2xl font-bold text-emerald-700">{resumenDocumentos.vigentes}</div><div className="text-sm text-slate-600">Vigentes</div></div><div className="rounded-2xl bg-amber-50 p-4"><div className="text-2xl font-bold text-amber-700">{resumenDocumentos.revision}</div><div className="text-sm text-slate-600">En revisión</div></div><div className="rounded-2xl bg-slate-50 p-4"><div className="text-2xl font-bold text-slate-800">{resumenDocumentos.tipos}</div><div className="text-sm text-slate-600">Tipos documentales</div></div></div>
+                  <div className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]"><div><div className="mb-3 flex items-center justify-between"><h2 className="text-base font-semibold text-slate-700">Listado documental</h2><div className="text-sm text-slate-500">{documentosFiltrados.length} resultados</div></div><div className="overflow-hidden rounded-2xl border border-slate-200"><div className="overflow-auto"><table className="min-w-full text-sm"><thead className="bg-slate-50 text-slate-600"><tr><th className="px-4 py-3 text-left font-semibold">Código</th><th className="px-4 py-3 text-left font-semibold">Título</th><th className="px-4 py-3 text-left font-semibold">Tipo</th><th className="px-4 py-3 text-left font-semibold">Servicio</th><th className="px-4 py-3 text-left font-semibold">Versión</th><th className="px-4 py-3 text-left font-semibold">Estado</th><th className="px-4 py-3 text-left font-semibold">Acciones</th></tr></thead><tbody>{documentosFiltrados.map((d) => (<tr key={d.id} className="border-t border-slate-100 bg-white"><td className="px-4 py-3 font-semibold text-slate-800">{d.codigo}</td><td className="px-4 py-3"><div className="font-medium text-slate-700">{d.titulo}</div><div className="text-slate-500">{d.responsable} · {d.fecha || "Sin fecha"}</div></td><td className="px-4 py-3 text-slate-600">{d.tipo}</td><td className="px-4 py-3 text-slate-600">{d.servicio}</td><td className="px-4 py-3 text-slate-600">{d.version}</td><td className="px-4 py-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeDocumento(d.estado)}`}>{d.estado}</span></td><td className="px-4 py-3"><div className="flex gap-2"><button onClick={() => editarDocumento(d)} className="rounded-lg border px-3 py-1.5 text-slate-600">Editar</button><button onClick={() => eliminarDocumento(d.id)} className="rounded-lg border border-rose-200 px-3 py-1.5 text-rose-600">Eliminar</button></div></td></tr>))}</tbody></table></div></div></div><div className="space-y-4"><div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="text-base font-semibold text-slate-700">{editandoDocumentoId !== null ? "Editar documento" : "Nuevo documento"}</h2>{editandoDocumentoId !== null && <button onClick={limpiarDocumento} className="text-sm font-medium text-slate-500 hover:text-slate-700">Cancelar</button>}</div><div className="space-y-3"><input value={formDocumento.codigo} onChange={(e) => setFormDocumento({ ...formDocumento, codigo: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Código documental" /><input value={formDocumento.titulo} onChange={(e) => setFormDocumento({ ...formDocumento, titulo: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Título del documento" /><div className="grid grid-cols-2 gap-3"><select value={formDocumento.tipo} onChange={(e) => setFormDocumento({ ...formDocumento, tipo: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm"><option>POE</option><option>Guía</option><option>Registro</option><option>Política</option><option>Manual</option></select><input value={formDocumento.version} onChange={(e) => setFormDocumento({ ...formDocumento, version: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Versión" /></div><input value={formDocumento.servicio} onChange={(e) => setFormDocumento({ ...formDocumento, servicio: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Servicio / sector" /><div className="grid grid-cols-2 gap-3"><select value={formDocumento.estado} onChange={(e) => setFormDocumento({ ...formDocumento, estado: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm"><option>Vigente</option><option>En revisión</option><option>Archivado</option></select><input type="date" value={formDocumento.fecha} onChange={(e) => setFormDocumento({ ...formDocumento, fecha: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" /></div><input value={formDocumento.responsable} onChange={(e) => setFormDocumento({ ...formDocumento, responsable: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Responsable" /><button onClick={guardarDocumento} className="w-full rounded-lg bg-[#3f93c5] px-4 py-2.5 text-sm font-semibold text-white shadow">{editandoDocumentoId !== null ? "Actualizar documento" : "Guardar documento"}</button></div></div><div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h2 className="mb-3 text-base font-semibold text-slate-700">Actividad del apartado</h2><div className="space-y-3 text-sm text-slate-600"><div className="rounded-xl bg-slate-50 p-3">Permite centralizar POE, guías, manuales, políticas y registros del Área de Calidad.</div><div className="rounded-xl bg-slate-50 p-3">Facilita identificar versión, estado documental, responsable y servicio vinculado.</div><div className="rounded-xl bg-slate-50 p-3">Sirve como base para una futura carga de archivos PDF, Word o anexos institucionales.</div></div></div></div></div>
+                </>
+              )}
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
